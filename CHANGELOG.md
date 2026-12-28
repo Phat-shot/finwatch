@@ -16,8 +16,8 @@ numbers such as "jellywear v173") is not itemized here.
 - Phone app (internal testing only): browse and play your Jellyfin library
   on the phone, music and audiobooks in Android Auto while driving, and
   video on the car's display while parked. See `docs/android-auto.md`.
-  Movies and series show as posters, and an A–Z button jumps to a letter
-  in every category.
+  Movies and series show as posters, and a letter bar at the bottom of
+  every category jumps from A to Z.
 
 ## [1.33] - 2026-10-02
 

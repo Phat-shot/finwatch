@@ -1,14 +1,16 @@
 package one.srz.finwatch.mobile.ui
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -21,6 +23,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.systemGestureExclusion
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Logout
@@ -37,7 +40,6 @@ import androidx.compose.material.icons.filled.Tv
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
@@ -52,18 +54,20 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import one.srz.finwatch.mobile.R
@@ -102,12 +106,7 @@ fun HomeScreen(
         },
         bottomBar = { MiniPlayer(player, onOpenPlayer) },
     ) { padding ->
-        FillingGrid(
-            NodeId.PHONE_CATEGORIES,
-            columns = { wide -> if (wide) 3 else 2 },
-            cellHeight = 112.dp..220.dp,
-            modifier = Modifier.padding(padding),
-        ) { category, cell ->
+        CategoryGrid(Modifier.padding(padding)) { category, cell ->
             val title = stringResource(category.categoryTitleRes())
             Surface(
                 onClick = { onOpen(category, title) },
@@ -140,30 +139,21 @@ fun HomeScreen(
 /** From here on there is room for a car's or tablet's layout. */
 private val WIDE = 600.dp
 
-/**
- * A few big cells that share the screen's height, for easy tapping in the
- * car. Scrolls if they don't fit.
- */
+/** Tiles that share the screen's height; scrolls if they don't fit. */
 @Composable
-private fun <T> FillingGrid(
-    cells: List<T>,
-    columns: (wide: Boolean) -> Int,
-    cellHeight: ClosedRange<Dp>,
-    modifier: Modifier = Modifier,
-    content: @Composable (T, Modifier) -> Unit,
-) {
+private fun CategoryGrid(modifier: Modifier, tile: @Composable (NodeId, Modifier) -> Unit) {
     val gap = 12.dp
     BoxWithConstraints(modifier.fillMaxSize()) {
-        val count = columns(maxWidth >= WIDE)
-        val rows = (cells.size + count - 1) / count
-        val height = ((maxHeight - gap * (rows + 1)) / rows).coerceIn(cellHeight)
+        val columns = if (maxWidth >= WIDE) 3 else 2
+        val rows = NodeId.PHONE_CATEGORIES.size / columns
+        val height = ((maxHeight - gap * (rows + 1)) / rows).coerceIn(112.dp, 220.dp)
         LazyVerticalGrid(
-            GridCells.Fixed(count),
+            GridCells.Fixed(columns),
             contentPadding = PaddingValues(gap),
             horizontalArrangement = Arrangement.spacedBy(gap),
             verticalArrangement = Arrangement.spacedBy(gap),
         ) {
-            items(cells) { content(it, Modifier.fillMaxWidth().height(height)) }
+            items(NodeId.PHONE_CATEGORIES) { tile(it, Modifier.fillMaxWidth().height(height)) }
         }
     }
 }
@@ -192,12 +182,11 @@ fun BrowseScreen(
     var entries by remember(node) { mutableStateOf<List<Entry>?>(null) }
     var errorRes by remember(node) { mutableStateOf<Int?>(null) }
     var attempt by remember(node) { mutableIntStateOf(0) }
-    var pickingLetter by remember(node) { mutableStateOf(false) }
+    val gridState = rememberLazyGridState()
     // Only a category's own list is long and alphabetical.
     val letters = remember(node, entries) {
         if (node.type == NodeId.Type.CATEGORY) letterPositions(node, entries.orEmpty()) else emptyMap()
     }
-    BackHandler(enabled = pickingLetter) { pickingLetter = false }
 
     LaunchedEffect(node, attempt) {
         errorRes = null
@@ -215,20 +204,11 @@ fun BrowseScreen(
             TopAppBar(
                 title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = {
-                    IconButton(onClick = { if (pickingLetter) pickingLetter = false else onBack() }) {
+                    IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.action_back))
                     }
                 },
                 actions = {
-                    if (letters.size > 1) {
-                        val label = stringResource(R.string.action_jump_to_letter)
-                        FilledTonalButton(
-                            onClick = { pickingLetter = !pickingLetter },
-                            modifier = Modifier.padding(horizontal = 8.dp).semantics { contentDescription = label },
-                        ) {
-                            Text(stringResource(R.string.a_to_z), style = MaterialTheme.typography.titleMedium)
-                        }
-                    }
                     if (node.canShuffle && !entries.isNullOrEmpty()) {
                         IconButton(onClick = { onPlay(NodeId(NodeId.Type.SHUFFLE, parent = node)) }) {
                             Icon(Icons.Filled.Shuffle, stringResource(R.string.action_shuffle))
@@ -237,7 +217,21 @@ fun BrowseScreen(
                 },
             )
         },
-        bottomBar = { MiniPlayer(player, onOpenPlayer) },
+        bottomBar = {
+            Column {
+                if (letters.size > 1) {
+                    Surface(color = MaterialTheme.colorScheme.surfaceContainer) {
+                        LetterBar(
+                            letters,
+                            onPick = gridState::requestScrollToItem,
+                            // The mini player keeps clear of the navigation bar itself.
+                            modifier = if (player.item == null) Modifier.navigationBarsPadding() else Modifier,
+                        )
+                    }
+                }
+                MiniPlayer(player, onOpenPlayer)
+            }
+        },
     ) { padding ->
         val list = entries
         val error = errorRes
@@ -252,42 +246,76 @@ fun BrowseScreen(
             }
             list == null -> Centered(padding) { CircularProgressIndicator() }
             list.isEmpty() -> Centered(padding) { Text(stringResource(R.string.library_empty)) }
-            else -> {
-                // Outside the branch below, so that it outlives the picker.
-                val gridState = rememberLazyGridState()
-                if (pickingLetter) {
-                    LetterPicker(letters, Modifier.padding(padding)) { position ->
-                        gridState.requestScrollToItem(position)
-                        pickingLetter = false
-                    }
-                } else {
-                    EntryGrid(list, gridState, padding) { entry ->
-                        if (entry.id.isPlayable) onPlay(entry.id) else onOpen(entry.id, entry.item.name.orEmpty())
-                    }
-                }
+            else -> EntryGrid(list, gridState, padding) { entry ->
+                if (entry.id.isPlayable) onPlay(entry.id) else onOpen(entry.id, entry.item.name.orEmpty())
             }
         }
     }
 }
 
-/** Big letters instead of a thin strip at the edge, which is hard to hit in a car. */
+/** Narrower than this, a letter is hard to hit; the bar gets another row instead. */
+private val MIN_LETTER_WIDTH = 24.dp
+
+/**
+ * Jumps to a letter, by tapping it or by sliding along the bar. Letters
+ * nothing starts with are greyed out.
+ */
 @Composable
-private fun LetterPicker(positions: Map<String, Int>, modifier: Modifier, onPick: (Int) -> Unit) {
-    FillingGrid(
-        lettersToOffer(positions),
-        columns = { wide -> if (wide) 9 else 5 },
-        cellHeight = 56.dp..112.dp,
-        modifier = modifier,
-    ) { letter, cell ->
-        val position = positions[letter]
-        FilledTonalButton(
-            onClick = { position?.let(onPick) },
-            enabled = position != null,
-            shape = MaterialTheme.shapes.medium,
-            contentPadding = PaddingValues(0.dp),
-            modifier = cell,
+private fun LetterBar(positions: Map<String, Int>, onPick: (Int) -> Unit, modifier: Modifier = Modifier) {
+    val letters = remember(positions) { lettersToOffer(positions) }
+    val currentOnPick by rememberUpdatedState(onPick)
+    BoxWithConstraints(modifier.fillMaxWidth().padding(horizontal = 4.dp)) {
+        val fitting = (maxWidth / MIN_LETTER_WIDTH).toInt().coerceAtLeast(1)
+        val rowCount = (letters.size + fitting - 1) / fitting
+        val perRow = (letters.size + rowCount - 1) / rowCount
+        val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+        Column(
+            Modifier
+                // Or sliding in from # or Z would count as "back".
+                .systemGestureExclusion()
+                .pointerInput(positions, perRow, rtl) {
+                    var last: Int? = null
+                    detectDragGestures(onDragStart = { last = null }) { change, _ ->
+                        change.consume()
+                        val fromLeft = (change.position.x * perRow / size.width).toInt().coerceIn(0, perRow - 1)
+                        val column = if (rtl) perRow - 1 - fromLeft else fromLeft
+                        val row = (change.position.y * rowCount / size.height).toInt().coerceIn(0, rowCount - 1)
+                        val position = letters.getOrNull(row * perRow + column)?.let(positions::get)
+                        if (position != null && position != last) {
+                            last = position
+                            currentOnPick(position)
+                        }
+                    }
+                },
         ) {
-            Text(letter, style = MaterialTheme.typography.headlineSmall)
+            letters.chunked(perRow).forEach { row ->
+                Row(Modifier.height(if (rowCount == 1) 56.dp else 40.dp)) {
+                    row.forEach { letter ->
+                        val position = positions[letter]
+                        Box(
+                            Modifier
+                                .weight(1f)
+                                .fillMaxHeight()
+                                .clip(MaterialTheme.shapes.small)
+                                .clickable(
+                                    enabled = position != null,
+                                    onClickLabel = stringResource(R.string.action_jump_to_letter),
+                                    role = Role.Button,
+                                ) { position?.let(onPick) },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                letter,
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (position != null) 1f else 0.38f),
+                                softWrap = false,
+                            )
+                        }
+                    }
+                    // Keeps a shorter last row in line with the others.
+                    if (row.size < perRow) Spacer(Modifier.weight((perRow - row.size).toFloat()))
+                }
+            }
         }
     }
 }
