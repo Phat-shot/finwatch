@@ -34,6 +34,7 @@
     <string name="action_back">Zurück</string>
     <string name="action_retry">Erneut versuchen</string>
     <string name="action_shuffle">Zufallswiedergabe</string>
+    <string name="action_jump_to_letter">Zu Buchstabe springen</string>
     <string name="car_sign_in">Öffne Finwatch auf dem Handy und melde dich an</string>
     <string name="player_error">Wiedergabe fehlgeschlagen</string>
 </resources>

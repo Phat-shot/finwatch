@@ -52,9 +52,14 @@ class LibraryRepository(private val session: JellyfinSession) {
                 NodeId.MUSIC -> api.artistsApi.getArtists(
                     userId = session.userId,
                     sortBy = listOf(ItemSortBy.SORT_NAME),
+                    fields = listOf(ItemFields.SORT_NAME),
                 ).content.items
-                NodeId.AUDIOBOOKS -> session.fetchAudiobooks()
+                // Book by book, and each one's chapters in their order.
+                NodeId.AUDIOBOOKS -> session.fetchAudiobooks().sortedWith(
+                    compareBy({ sortKey(node, it) }, { it.parentIndexNumber }, { it.indexNumber }),
+                )
                 NodeId.FAVORITES -> items(isFavorite = true, kinds = listOf(BaseItemKind.AUDIO), withStreams = true)
+                    .sortedBy { sortKey(node, it) }
                 NodeId.PLAYLISTS -> items(kinds = listOf(BaseItemKind.PLAYLIST))
                 NodeId.SERIES -> items(kinds = listOf(BaseItemKind.SERIES))
                 NodeId.MOVIES -> items(kinds = listOf(BaseItemKind.MOVIE))
@@ -198,8 +203,11 @@ class LibraryRepository(private val session: JellyfinSession) {
             searchTerm = searchTerm,
             sortBy = sortBy,
             limit = limit,
-            // Needed to pick direct play or transcoding, see StreamPlan.
-            fields = if (withStreams) listOf(ItemFields.MEDIA_STREAMS) else null,
+            fields = listOfNotNull(
+                ItemFields.SORT_NAME,
+                // Needed to pick direct play or transcoding, see StreamPlan.
+                ItemFields.MEDIA_STREAMS.takeIf { withStreams },
+            ),
         ),
     ).content.items
 

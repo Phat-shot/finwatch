@@ -34,6 +34,7 @@
     <string name="action_back">رجوع</string>
     <string name="action_retry">إعادة المحاولة</string>
     <string name="action_shuffle">تشغيل عشوائي</string>
+    <string name="action_jump_to_letter">الانتقال إلى حرف</string>
     <string name="car_sign_in">افتح Finwatch على هاتفك وسجّل الدخول</string>
     <string name="player_error">فشل التشغيل</string>
 </resources>

@@ -34,6 +34,7 @@
     <string name="action_back">Atrás</string>
     <string name="action_retry">Reintentar</string>
     <string name="action_shuffle">Reproducción aleatoria</string>
+    <string name="action_jump_to_letter">Ir a una letra</string>
     <string name="car_sign_in">Abre Finwatch en el teléfono e inicia sesión</string>
     <string name="player_error">Error de reproducción</string>
 </resources>
