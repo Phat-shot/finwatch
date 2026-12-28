@@ -2,7 +2,6 @@ package one.srz.jellywear.data
 
 import android.content.Context
 import androidx.core.content.edit
-import one.srz.jellywear.BuildConfig
 import org.jellyfin.sdk.Jellyfin
 import org.jellyfin.sdk.api.client.ApiClient
 import org.jellyfin.sdk.api.client.exception.ApiClientException
@@ -40,7 +39,9 @@ class JellyfinSession private constructor(context: Context) {
 
     private val jellyfin: Jellyfin = createJellyfin {
         this.context = context.applicationContext
-        clientInfo = ClientInfo(name = "Finwatch", version = BuildConfig.VERSION_NAME)
+        // The host app's own version: this module is shared by the watch and
+        // the phone app, so it has no BuildConfig.VERSION_NAME of its own.
+        clientInfo = ClientInfo(name = "Finwatch", version = context.appVersionName())
     }
 
     var api: ApiClient? = null
@@ -252,15 +253,15 @@ class JellyfinSession private constructor(context: Context) {
     }
 
     /**
-     * Primary-image URL for [itemId], sized for a small chip thumbnail, or
-     * null if not logged in. Deliberately token-free: the access token
+     * Primary-image URL for [itemId], sized by default for a small chip
+     * thumbnail, or null if not logged in. Deliberately token-free: the access token
      * travels in the Authorization header (see [authorizationHeader] and the
      * Coil interceptor in JellywearApplication) instead of the URL, keeping
      * it out of logcat and Coil's disk cache keys.
      */
-    fun imageUrl(itemId: UUID): String? {
+    fun imageUrl(itemId: UUID, maxWidth: Int = 120): String? {
         val currentApi = api ?: return null
-        return currentApi.imageApi.getItemImageUrl(itemId = itemId, imageType = ImageType.PRIMARY, maxWidth = 120)
+        return currentApi.imageApi.getItemImageUrl(itemId = itemId, imageType = ImageType.PRIMARY, maxWidth = maxWidth)
     }
 
     /**
@@ -295,6 +296,9 @@ class JellyfinSession private constructor(context: Context) {
 
         @Volatile
         private var instance: JellyfinSession? = null
+
+        private fun Context.appVersionName(): String =
+            packageManager.getPackageInfo(packageName, 0).versionName ?: "unknown"
 
         fun getInstance(context: Context): JellyfinSession =
             instance ?: synchronized(this) {

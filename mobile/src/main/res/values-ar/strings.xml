@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="login_title">تسجيل الدخول إلى Finwatch</string>
+    <string name="login_prompt_server">رابط الخادم</string>
+    <string name="login_prompt_username">اسم المستخدم</string>
+    <string name="login_prompt_password">كلمة المرور</string>
+    <string name="login_quick_connect_hint">أدخل هذا الرمز على هاتفك أو حاسوبك، في Jellyfin ← Quick Connect</string>
+    <string name="login_quick_connect_fallback">تسجيل الدخول بكلمة المرور بدلاً من ذلك</string>
+    <string name="login_quick_connect_timeout">انتهت مهلة Quick Connect</string>
+    <string name="http_warning_title">اتصال غير مشفّر</string>
+    <string name="http_warning_text">يستخدم هذا الخادم ‪http://‬ — سيتم إرسال كلمة المرور والوسائط دون تشفير.</string>
+    <string name="http_warning_continue">الاتصال على أي حال</string>
+    <string name="http_warning_cancel">إلغاء</string>
+    <string name="error_not_jellyfin">لا توجد واجهة Jellyfin على هذا العنوان. تحقق من مسار الرابط.</string>
+    <string name="error_network">خطأ في الشبكة. تحقق من اتصالك.</string>
+    <string name="error_auth">تم رفض الوصول. تحقق من بيانات تسجيل الدخول.</string>
+    <string name="error_server">خطأ في الخادم. حاول مرة أخرى لاحقًا.</string>
+    <string name="error_generic">حدث خطأ ما</string>
+    <string name="library_empty">لم يتم العثور على مكتبات</string>
+    <string name="category_music">الموسيقى</string>
+    <string name="category_series">المسلسلات</string>
+    <string name="category_movies">الأفلام</string>
+    <string name="category_favorites">المفضلة</string>
+    <string name="category_playlists">قوائم التشغيل</string>
+    <string name="player_previous">المقطع السابق</string>
+    <string name="player_play">تشغيل</string>
+    <string name="player_pause">إيقاف مؤقت</string>
+    <string name="player_next">المقطع التالي</string>
+    <string name="settings_logout">تسجيل الخروج</string>
+
+    <string name="category_audiobooks">كتب صوتية</string>
+    <string name="login_connect">متابعة</string>
+    <string name="login_sign_in">تسجيل الدخول</string>
+    <string name="action_back">رجوع</string>
+    <string name="action_retry">إعادة المحاولة</string>
+    <string name="action_shuffle">تشغيل عشوائي</string>
+    <string name="car_sign_in">افتح Finwatch على هاتفك وسجّل الدخول</string>
+    <string name="player_error">فشل التشغيل</string>
+</resources>

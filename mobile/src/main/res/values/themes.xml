@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Finwatch" parent="android:Theme.Material.NoActionBar">
+        <!-- Also the accent Android Auto uses for its playback controls. -->
+        <item name="android:colorAccent">#00A4DC</item>
+        <item name="android:windowBackground">@android:color/black</item>
+    </style>
+</resources>

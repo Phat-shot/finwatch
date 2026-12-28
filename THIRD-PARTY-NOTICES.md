@@ -12,7 +12,7 @@ Finwatch bundles or links against the following third-party components:
 |---|---|
 | [jellyfin-sdk-kotlin](https://github.com/jellyfin/jellyfin-sdk-kotlin) (`org.jellyfin.sdk:jellyfin-core`) | LGPL-3.0 |
 | [AndroidX / Jetpack](https://github.com/androidx/androidx) (core-ktx, activity-compose, lifecycle, Compose, Wear Compose, wear-input) | Apache-2.0 |
-| [Media3 / ExoPlayer](https://github.com/androidx/media) (media3-exoplayer, media3-session, media3-ui) | Apache-2.0 |
+| [Media3 / ExoPlayer](https://github.com/androidx/media) (media3-exoplayer, media3-exoplayer-hls, media3-session, media3-ui) | Apache-2.0 |
 | [Coil](https://github.com/coil-kt/coil) (coil-compose) | Apache-2.0 |
 | [OkHttp](https://github.com/square/okhttp) (via jellyfin-sdk) | Apache-2.0 |
 | [SLF4J](https://www.slf4j.org/) (slf4j-simple) | MIT |

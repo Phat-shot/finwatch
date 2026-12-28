@@ -43,14 +43,19 @@ jobs:
         run: chmod +x gradlew
 
       - name: Run Android Lint and unit tests
-        run: ./gradlew lintProdRelease testProdReleaseUnitTest --no-daemon
+        run: |
+          ./gradlew lintProdRelease testProdReleaseUnitTest \
+            :core:lintRelease :core:testReleaseUnitTest --no-daemon
 
       - name: Upload lint/test reports
         if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: validation-reports
-          path: app/build/reports/
+          path: |
+            app/build/reports/
+            core/build/reports/
+            mobile/build/reports/
           if-no-files-found: ignore
 
   build:
@@ -150,7 +155,7 @@ jobs:
           RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
           RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
           RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
-        run: ./gradlew assemble${{ steps.variant.outputs.flavor }}Release -PappVersionCode=${{ github.run_number }} --no-daemon
+        run: ./gradlew :app:assemble${{ steps.variant.outputs.flavor }}Release -PappVersionCode=${{ github.run_number }} --no-daemon
 
       # Google Play only accepts App Bundles -- built alongside the APK
       # (prod only) so every main build has a Play-uploadable artifact.
@@ -162,7 +167,23 @@ jobs:
           RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
           RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
           RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
-        run: ./gradlew bundleProdRelease -PappVersionCode=${{ github.run_number }} --no-daemon
+        run: ./gradlew :app:bundleProdRelease -PappVersionCode=${{ github.run_number }} --no-daemon
+
+      # The phone app. A workflow artifact only, deliberately not part of the
+      # GitHub release: a second APK there would confuse Obtainium installs
+      # on watches, which expect exactly one.
+      - name: Build ${{ steps.variant.outputs.flavor }} phone APK
+        env:
+          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: ./gradlew :mobile:assemble${{ steps.variant.outputs.flavor }}Release -PappVersionCode=${{ github.run_number }} --no-daemon
+
+      - name: Upload phone APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.variant.outputs.flavor_lower }}-phone-apk
+          path: mobile/build/outputs/apk/${{ steps.variant.outputs.flavor_lower }}/release/*.apk
 
       - name: Locate and rename APK
         id: apk

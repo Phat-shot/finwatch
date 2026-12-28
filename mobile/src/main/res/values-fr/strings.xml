@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="login_title">Connexion à Finwatch</string>
+    <string name="login_prompt_server">URL du serveur</string>
+    <string name="login_prompt_username">Nom d\'utilisateur</string>
+    <string name="login_prompt_password">Mot de passe</string>
+    <string name="login_quick_connect_hint">Entrez ce code sur votre téléphone ou ordinateur, dans Jellyfin → Quick Connect</string>
+    <string name="login_quick_connect_fallback">Se connecter avec un mot de passe</string>
+    <string name="login_quick_connect_timeout">Délai Quick Connect dépassé</string>
+    <string name="http_warning_title">Connexion non chiffrée</string>
+    <string name="http_warning_text">Ce serveur utilise http:// — le mot de passe et les médias sont transmis en clair.</string>
+    <string name="http_warning_continue">Se connecter quand même</string>
+    <string name="http_warning_cancel">Annuler</string>
+    <string name="error_not_jellyfin">Aucune API Jellyfin à cette adresse. Vérifiez le chemin de l\'URL.</string>
+    <string name="error_network">Erreur réseau. Vérifiez votre connexion.</string>
+    <string name="error_auth">Accès refusé. Vérifiez vos identifiants.</string>
+    <string name="error_server">Erreur du serveur. Réessayez plus tard.</string>
+    <string name="error_generic">Une erreur est survenue</string>
+    <string name="library_empty">Aucune bibliothèque trouvée</string>
+    <string name="category_music">Musique</string>
+    <string name="category_series">Séries</string>
+    <string name="category_movies">Films</string>
+    <string name="category_favorites">Favoris</string>
+    <string name="category_playlists">Playlists</string>
+    <string name="player_previous">Titre précédent</string>
+    <string name="player_play">Lecture</string>
+    <string name="player_pause">Pause</string>
+    <string name="player_next">Titre suivant</string>
+    <string name="settings_logout">Déconnexion</string>
+
+    <string name="category_audiobooks">Livres audio</string>
+    <string name="login_connect">Continuer</string>
+    <string name="login_sign_in">Se connecter</string>
+    <string name="action_back">Retour</string>
+    <string name="action_retry">Réessayer</string>
+    <string name="action_shuffle">Lecture aléatoire</string>
+    <string name="car_sign_in">Ouvrez Finwatch sur votre téléphone et connectez-vous</string>
+    <string name="player_error">Échec de la lecture</string>
+</resources>

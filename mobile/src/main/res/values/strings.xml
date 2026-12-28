@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Finwatch</string>
+
+    <string name="login_title">Sign in to Finwatch</string>
+    <string name="login_prompt_server">Server URL</string>
+    <string name="login_prompt_username">Username</string>
+    <string name="login_prompt_password">Password</string>
+    <string name="login_quick_connect_hint">Enter this code on your phone or computer, in Jellyfin → Quick Connect</string>
+    <string name="login_quick_connect_fallback">Sign in with password instead</string>
+    <string name="login_quick_connect_timeout">Quick Connect timed out</string>
+    <string name="http_warning_title">Unencrypted connection</string>
+    <string name="http_warning_text">This server uses http:// — your password and media are transferred in plain text.</string>
+    <string name="http_warning_continue">Connect anyway</string>
+    <string name="http_warning_cancel">Cancel</string>
+    <string name="error_not_jellyfin">No Jellyfin API at this address. Check the URL path.</string>
+    <string name="error_network">Network error. Check your connection.</string>
+    <string name="error_auth">Access denied. Check your credentials.</string>
+    <string name="error_server">Server error. Try again later.</string>
+    <string name="error_generic">Something went wrong</string>
+    <string name="library_empty">No libraries found</string>
+    <string name="category_music">Music</string>
+    <string name="category_series">Series</string>
+    <string name="category_movies">Movies</string>
+    <string name="category_favorites">Favorites</string>
+    <string name="category_playlists">Playlists</string>
+    <string name="player_previous">Previous</string>
+    <string name="player_play">Play</string>
+    <string name="player_pause">Pause</string>
+    <string name="player_next">Next</string>
+    <string name="settings_logout">Log out</string>
+
+    <string name="category_audiobooks">Audiobooks</string>
+    <string name="login_connect">Continue</string>
+    <string name="login_sign_in">Sign in</string>
+    <string name="action_back">Back</string>
+    <string name="action_retry">Try again</string>
+    <string name="action_shuffle">Shuffle</string>
+    <string name="car_sign_in">Open Finwatch on your phone and sign in</string>
+    <string name="player_error">Playback failed</string>
+</resources>

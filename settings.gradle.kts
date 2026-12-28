@@ -15,4 +15,6 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "finwatch"
-include(":app")
+// :app is the Wear OS app, :mobile the phone app with Android Auto support;
+// :core holds the Jellyfin session code both share.
+include(":app", ":core", ":mobile")

@@ -19,12 +19,21 @@
 # publishing -- it's the "v1.N" GitHub release's build number, shown in
 # that build workflow run's URL/logs. That keeps the Play artifact
 # byte-identical in version to the GitHub release and keeps both counters
-# strictly increasing and in sync.
+# strictly increasing and in sync. The phone app takes the same number; its
+# build adds 1,000,000 to keep the versionCodes of both apps apart.
 name: Play Store upload
 
 on:
   workflow_dispatch:
     inputs:
+      app:
+        description: "Which app: wear (watch) or mobile (phone + Android Auto, internal track only)"
+        required: true
+        default: wear
+        type: choice
+        options:
+          - wear
+          - mobile
       versionCode:
         description: "versionCode for this upload: the run number of the main build being published (must exceed the last versionCode on Play)"
         required: true
@@ -47,6 +56,15 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     steps:
+      # The phone app declares itself as a video app for Android Auto, a
+      # category Google doesn't accept there yet. Internal testing is the one
+      # track without a car review; anywhere else the release gets rejected.
+      - name: Keep the phone app on the internal track
+        if: inputs.app == 'mobile' && inputs.track != 'internal'
+        run: |
+          echo "::error::The phone app may only go to the internal track, see docs/android-auto.md"
+          exit 1
+
       - name: Check required secrets
         id: check
         env:
@@ -97,7 +115,7 @@ jobs:
           RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
         run: |
           chmod +x gradlew
-          ./gradlew bundleProdRelease -PappVersionCode=${{ inputs.versionCode }} --no-daemon
+          ./gradlew :${{ inputs.app == 'mobile' && 'mobile' || 'app' }}:bundleProdRelease -PappVersionCode=${{ inputs.versionCode }} --no-daemon
 
       - name: Upload to Google Play
         if: steps.check.outputs.configured == 'true'
@@ -105,6 +123,6 @@ jobs:
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           packageName: one.srz.finwatch
-          releaseFiles: app/build/outputs/bundle/prodRelease/*.aab
+          releaseFiles: ${{ inputs.app == 'mobile' && 'mobile' || 'app' }}/build/outputs/bundle/prodRelease/*.aab
           track: ${{ inputs.track }}
           status: completed

@@ -101,6 +101,20 @@ prerequisites, and PR expectations. Notable changes are tracked in
     toggle to route audio to it instead of a connected Bluetooth device.
   - *Libraries* — which category tiles appear on the home screen.
 
+## Phone app and Android Auto
+
+`mobile/` is a small phone app in the same Play listing, currently for
+internal testing only. In Android Auto it offers music, playlists, favorites
+and audiobooks while driving, and video on the car's display while parked.
+Requirements, limits and the upload steps are in
+[docs/android-auto.md](docs/android-auto.md).
+
+| Module | Content |
+|--------|---------|
+| `app` | The Wear OS app |
+| `mobile` | The phone app, including Android Auto |
+| `core` | Jellyfin session, sign-in and token storage shared by both |
+
 ## Branches
 
 - `test` — default branch, all development happens here.

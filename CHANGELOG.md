@@ -12,6 +12,11 @@ numbers such as "jellywear v173") is not itemized here.
 
 ## [Unreleased]
 
+### Added
+- Phone app (internal testing only): browse and play your Jellyfin library
+  on the phone, music and audiobooks in Android Auto while driving, and
+  video on the car's display while parked. See `docs/android-auto.md`.
+
 ### Fixed
 - The now-playing title and the player's error text no longer run into
   the edge of round displays: both are inset from the sides, so their
