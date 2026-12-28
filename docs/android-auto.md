@@ -44,6 +44,11 @@ fortsetzen. In der Medienansicht von Android Auto tauchen Videos nie auf.
 3. `versionCode`: Nummer des Builds. Der Build addiert 1.000.000, damit sich
    Uhr und Handy nicht in die Quere kommen.
 
+Fehlt das Secret `PLAY_SERVICE_ACCOUNT_JSON`, lädt der Workflow nichts hoch,
+hängt aber das signierte AAB als Artefakt an den Lauf. Das dann in der Play
+Console von Hand unter **Testen → Interner Test → Neuer Release** hochladen,
+Formfaktor Smartphone, nicht Wear OS.
+
 In der Play Console einmalig:
 
 1. **Test und Veröffentlichung → Erweiterte Einstellungen → Formfaktoren**:

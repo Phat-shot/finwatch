@@ -1,6 +1,7 @@
-# Manually triggered Play Store upload. Safe to run without secrets: if the
-# required secrets aren't configured, the workflow prints a notice and
-# finishes successfully without uploading anything.
+# Manually triggered Play Store upload. Safe to run without secrets: without
+# the keystore it prints a notice and does nothing; without the Play service
+# account it still builds the signed bundle and attaches it to the run, ready
+# to be uploaded by hand in the Play Console.
 #
 # Required secrets:
 #   PLAY_SERVICE_ACCOUNT_JSON -- full JSON key of a Google Cloud service
@@ -71,19 +72,27 @@ jobs:
           PLAY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
         run: |
-          if [ -z "$PLAY_JSON" ] || [ -z "$KEYSTORE_BASE64" ]; then
-            echo "configured=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::PLAY_SERVICE_ACCOUNT_JSON and/or RELEASE_KEYSTORE_BASE64 are not configured -- skipping the Play upload. See the comment at the top of play-publish.yml for the required secrets."
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "build=true" >> "$GITHUB_OUTPUT"
           else
-            echo "configured=true" >> "$GITHUB_OUTPUT"
+            echo "build=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::RELEASE_KEYSTORE_BASE64 is not configured -- nothing to do. See the comment at the top of play-publish.yml for the required secrets."
+          fi
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$PLAY_JSON" ]; then
+            echo "upload=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "upload=false" >> "$GITHUB_OUTPUT"
+          fi
+          if [ -n "$KEYSTORE_BASE64" ] && [ -z "$PLAY_JSON" ]; then
+            echo "::warning::NOT uploaded to Play: PLAY_SERVICE_ACCOUNT_JSON is not configured. The signed bundle is attached to this run as an artifact for a manual upload."
           fi
 
       - name: Checkout
-        if: steps.check.outputs.configured == 'true'
+        if: steps.check.outputs.build == 'true'
         uses: actions/checkout@v4
 
       - name: Set up JDK 17
-        if: steps.check.outputs.configured == 'true'
+        if: steps.check.outputs.build == 'true'
         uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -91,7 +100,7 @@ jobs:
           cache: gradle
 
       - name: Set up Android SDK
-        if: steps.check.outputs.configured == 'true'
+        if: steps.check.outputs.build == 'true'
         uses: android-actions/setup-android@v3
         with:
           # The action's default also installs the legacy 'tools' package,
@@ -100,7 +109,7 @@ jobs:
           packages: platform-tools
 
       - name: Prepare release keystore from secrets
-        if: steps.check.outputs.configured == 'true'
+        if: steps.check.outputs.build == 'true'
         env:
           KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
         run: |
@@ -108,7 +117,7 @@ jobs:
           echo "RELEASE_KEYSTORE_FILE=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
 
       - name: Build Prod release AAB
-        if: steps.check.outputs.configured == 'true'
+        if: steps.check.outputs.build == 'true'
         env:
           RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
           RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
@@ -117,8 +126,16 @@ jobs:
           chmod +x gradlew
           ./gradlew :${{ inputs.app == 'mobile' && 'mobile' || 'app' }}:bundleProdRelease -PappVersionCode=${{ inputs.versionCode }} --no-daemon
 
+      - name: Attach the signed AAB to this run
+        if: steps.check.outputs.build == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: finwatch-${{ inputs.app }}-${{ inputs.versionCode }}-aab
+          path: ${{ inputs.app == 'mobile' && 'mobile' || 'app' }}/build/outputs/bundle/prodRelease/*.aab
+          if-no-files-found: error
+
       - name: Upload to Google Play
-        if: steps.check.outputs.configured == 'true'
+        if: steps.check.outputs.upload == 'true'
         uses: r0adkll/upload-google-play@v1
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}

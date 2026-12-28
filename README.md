@@ -214,8 +214,9 @@ be supplied as Gradle properties (`releaseKeystoreFile`,
 `versionCode` and uploads it to a selectable Play track via
 `r0adkll/upload-google-play`. It additionally needs the
 `PLAY_SERVICE_ACCOUNT_JSON` secret (JSON key of a service account linked
-in Play Console → Setup → API access). Without the secrets the workflow
-skips cleanly instead of failing.
+in Play Console → Setup → API access). Without that secret it still builds
+the signed AAB and attaches it to the run for a manual upload; without the
+keystore secret it does nothing.
 
 ## Local build
 
