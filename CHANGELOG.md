@@ -10,12 +10,14 @@ don't map 1:1 onto individual CI build numbers. History before that (the
 app's earlier life as "jellywear", with releases named after raw CI run
 numbers such as "jellywear v173") is not itemized here.
 
-## [1.33] - 2026-10-02
+## [Unreleased]
 
 ### Added
 - Phone app (internal testing only): browse and play your Jellyfin library
   on the phone, music and audiobooks in Android Auto while driving, and
   video on the car's display while parked. See `docs/android-auto.md`.
+
+## [1.33] - 2026-10-02
 
 ### Fixed
 - The now-playing title and the player's error text no longer run into
