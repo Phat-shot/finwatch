@@ -104,9 +104,8 @@ prerequisites, and PR expectations. Notable changes are tracked in
 ## Phone app and Android Auto
 
 `mobile/` is a small phone app in the same Play listing, currently for
-internal testing only. In Android Auto it offers music, playlists, favorites
-and audiobooks while driving, and video on the car's display while parked.
-Requirements, limits and the upload steps are in
+internal testing only. Through Android Auto it runs on the car's display
+while parked, video included. Details, limits and how to test it (in German):
 [docs/android-auto.md](docs/android-auto.md).
 
 | Module | Content |

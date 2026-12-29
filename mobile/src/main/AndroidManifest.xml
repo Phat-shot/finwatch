@@ -27,14 +27,10 @@
         android:theme="@style/Theme.Finwatch"
         android:usesCleartextTraffic="true">
 
-        <!-- Audio in Android Auto: the car draws the UI from the browse tree
-             PlaybackService serves. Usable while driving. -->
-        <meta-data
-            android:name="com.google.android.gms.car.application"
-            android:resource="@xml/automotive_app_desc" />
-        <meta-data
-            android:name="androidx.car.app.TintableAttributionIcon"
-            android:resource="@drawable/ic_playback" />
+        <!-- Deliberately without the com.google.android.gms.car.application
+             meta-data, which would put the library among Android Auto's media
+             apps while driving: Play rejects a bundle that has both that and
+             CAR_LAUNCHER. See docs/android-auto.md. -->
 
         <!-- CAR_LAUNCHER puts this activity on the Android Auto launcher as a
              parked app (Android 15+). It must never carry the
@@ -51,8 +47,7 @@
                 <category android:name="android.intent.category.LAUNCHER" />
                 <category android:name="android.intent.category.CAR_LAUNCHER" />
             </intent-filter>
-            <!-- "Play ... on Finwatch" by voice, on the phone. In the car the
-                 request goes to PlaybackService directly. -->
+            <!-- "Play ... on Finwatch" by voice. -->
             <intent-filter>
                 <action android:name="android.media.action.MEDIA_PLAY_FROM_SEARCH" />
                 <category android:name="android.intent.category.DEFAULT" />
